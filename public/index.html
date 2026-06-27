@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>XITERS</title>
+<style>
+body{margin:0;background:#081221;color:#fff;font-family:Arial}
+header{background:#0d1b33;padding:18px;display:flex;align-items:center}
+.menu{font-size:30px;cursor:pointer}
+h1{margin:auto;color:#4da3ff}
+#side{position:fixed;left:-260px;top:0;width:250px;height:100%;background:#10223f;transition:.3s;padding:20px}
+#side.open{left:0}
+input,button{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:none}
+button{background:#1f6fff;color:#fff}
+.card{background:#10223f;margin:10px;padding:15px;border-radius:10px}
+a{color:#66b3ff}
+</style></head>
+<body>
+<header><div class="menu" onclick="side.classList.toggle('open')">☰</div><h1>XITERS</h1></header>
+<div id="side">
+<h3>Painel Admin</h3>
+<input id="u" placeholder="Usuário">
+<input id="p" type="password" placeholder="Senha">
+<button onclick="login()">Entrar</button>
+<hr>
+<input id="t" placeholder="Título">
+<input id="l" placeholder="Link">
+<button onclick="postar()">Publicar</button>
+</div>
+<div id="posts"></div>
+<script>
+let admin=false;
+async function carregar(){
+ const r=await fetch('/api/posts');
+ const data=await r.json();
+ posts.innerHTML=data.map(x=>`<div class=card><h3>${x.title}</h3><a target=_blank href="${x.link}">${x.link}</a><br><small>${x.date}</small></div>`).join('');
+}
+async function login(){
+ let r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({user:u.value,pass:p.value})});
+ admin=r.ok; alert(admin?'Logado':'Erro');
+}
+async function postar(){
+ if(!admin) return alert('Faça login');
+ await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({user:u.value,pass:p.value,title:t.value,link:l.value})});
+ carregar();
+}
+carregar();
+</script></body></html>
